@@ -93,7 +93,9 @@ If the page doesn't load, check that WARP shows **Connected** and that you're in
 
 The network is designed to prevent data exfiltration. If data has no public path out, it can't leave over one. All 16 flows below are either private or locked down, and none are open to the internet.
 
-[Watch the walkthrough video](image/private-traffic-flows-grid.mp4)
+![Private traffic flows walkthrough](image/private-traffic-flows-grid.gif)
+
+[Download the full-quality video](image/private-traffic-flows-grid.mp4)
 
 | # | Flow | How it stays private |
 |---|---|---|
