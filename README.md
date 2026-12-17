@@ -88,3 +88,28 @@ There are three ways in. Only the workspace goes through Cloudflare.
 5. With WARP connected, open `https://<workspaceUrl>` in your browser.
 
 If the page doesn't load, check that WARP shows **Connected** and that you're in the group from step 1.
+
+## Network traffic flows
+
+The network is designed to prevent data exfiltration. If data has no public path out, it can't leave over one. All 16 flows below are either private or locked down, and none are open to the internet.
+
+[Watch the walkthrough video](image/private-traffic-flows-grid.mp4)
+
+| # | Flow | How it stays private |
+|---|---|---|
+| 1 | Browser → Workspace UI/API | WARP → Cloudflare → hub connector → private endpoint. No VPN. |
+| 2 | Browser → Login callback | SSO gets its own private endpoint. Entra sign-in stays public by design. |
+| 3 | Cluster → Control plane | No public IP, so this endpoint is the only way a cluster registers. |
+| 4 | Cluster → DBFS root (blob) | Workspace file system over a private endpoint. |
+| 5 | Cluster → DBFS root (dfs) | Same account, second endpoint. Every storage service needs its own. |
+| 6 | Control plane → DBFS root | The one path with no private endpoint: a service endpoint on the Azure backbone. The storage firewall admits only Databricks' VNet ACL. |
+| 7 | Cluster → Data lake (blob) | Unity Catalog vends a short-lived token. Data flows over the endpoint. |
+| 8 | Cluster → Data lake (dfs) | The endpoint `abfss://` paths actually use. |
+| 9 | Serverless → Data lake (blob) | Serverless lives in Databricks' network. An NCC private endpoint is its only way in. |
+| 10 | Serverless → Data lake (dfs) | Same idea, dfs sub-resource. |
+| 11 | Cluster → Key Vault | For direct SDK/REST calls. Secret scopes go through the control plane. |
+| 12 | Serverless → Key Vault | One NCC rule for the vault, approved on the target. |
+| 13 | Cluster → UC storage (blob) | The strictest account. Only the Access Connector gets in. |
+| 14 | Cluster → UC storage (dfs) | Managed-table reads and writes. |
+| 15 | Serverless → UC storage (blob) | NCC rule for blob on the Unity Catalog account. |
+| 16 | Serverless → UC storage (dfs) | NCC rule for dfs. Same account, same lock. |
