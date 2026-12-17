@@ -95,8 +95,6 @@ The network is designed to prevent data exfiltration. If data has no public path
 
 ![Private traffic flows walkthrough](image/private-traffic-flows-grid.gif)
 
-[Download the full-quality video](image/private-traffic-flows-grid.mp4)
-
 | # | Flow | How it stays private |
 |---|---|---|
 | 1 | Browser → Workspace UI/API | WARP → Cloudflare → hub connector → private endpoint. No VPN. |
